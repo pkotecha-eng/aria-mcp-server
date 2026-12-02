@@ -1,0 +1,47 @@
+{
+  "description": "Enforces parts of the aria-clinical-research skill: ID checks, search limits and reminders. See DECISIONS.md.",
+  "hooks": {
+    "UserPromptSubmit": [{"hooks": [
+      {"type": "command", "command": "python3", "timeout": 10,
+       "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/aria_hooks.py", "prompt", "--data-dir", "${CLAUDE_PLUGIN_DATA}"]}
+    ]}],
+    "UserPromptExpansion": [{"hooks": [
+      {"type": "command", "command": "python3", "timeout": 10,
+       "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/aria_hooks.py", "expansion", "--data-dir", "${CLAUDE_PLUGIN_DATA}"]}
+    ]}],
+    "PreToolUse": [
+      {"matcher": "^mcp__(plugin_aria_)?aria-clinical-research__.*", "hooks": [
+        {"type": "command", "command": "python3", "timeout": 10, "onFailure": "block",
+         "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/aria_hooks.py", "pre-tool", "--data-dir", "${CLAUDE_PLUGIN_DATA}"]}
+      ]},
+      {"matcher": "^(Agent|SendMessage|SubagentHandback|ScheduleWakeup|CronCreate)$", "hooks": [
+        {"type": "command", "command": "python3", "timeout": 10,
+         "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/aria_hooks.py", "authored", "--data-dir", "${CLAUDE_PLUGIN_DATA}"]}
+      ]}
+    ],
+    "PostToolUse": [
+      {"matcher": "^mcp__(plugin_aria_)?aria-clinical-research__.*", "hooks": [
+        {"type": "command", "command": "python3", "timeout": 10,
+         "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/aria_hooks.py", "post-tool", "--data-dir", "${CLAUDE_PLUGIN_DATA}"]}
+      ]},
+      {"matcher": "^Skill$", "hooks": [
+        {"type": "command", "command": "python3", "timeout": 10,
+         "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/aria_hooks.py", "skill", "--data-dir", "${CLAUDE_PLUGIN_DATA}"]}
+      ]}
+    ],
+    "PostToolUseFailure": [
+      {"matcher": "^mcp__(plugin_aria_)?aria-clinical-research__.*", "hooks": [
+        {"type": "command", "command": "python3", "timeout": 10,
+         "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/aria_hooks.py", "post-tool-failure", "--data-dir", "${CLAUDE_PLUGIN_DATA}"]}
+      ]}
+    ],
+    "Stop": [{"hooks": [
+      {"type": "command", "command": "python3", "timeout": 10,
+       "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/aria_hooks.py", "stop", "--data-dir", "${CLAUDE_PLUGIN_DATA}"]}
+    ]}],
+    "SubagentStop": [{"hooks": [
+      {"type": "command", "command": "python3", "timeout": 10,
+       "args": ["${CLAUDE_PLUGIN_ROOT}/hooks/aria_hooks.py", "stop", "--data-dir", "${CLAUDE_PLUGIN_DATA}"]}
+    ]}]
+  }
+}

@@ -27,6 +27,7 @@
 13. [Dependencies](#13-dependencies)
 14. [Registry Metadata](#14-registry-metadata)
 15. [Changelog Summary](#15-changelog-summary)
+16. [Plugin Hooks](#16-plugin-hooks)
 
 ---
 
@@ -73,6 +74,11 @@ aria-mcp-server/
 │   ├── __init__.py           # package marker
 │   ├── server.py             # MCP surface: tools, resources, prompts, entry point
 │   └── tools.py              # HTTP clients, parsers, formatters
+├── hooks/
+│   ├── hooks.json            # plugin hook registrations
+│   └── aria_hooks.py         # hook logic (stdlib only, Python 3.9+)
+├── tests/test_hooks.py       # hook tests (no network)
+├── DECISIONS.md              # design decisions and untested limits
 ├── pyproject.toml            # build config, deps, entry-point script
 ├── requirements.txt          # pinned deps for Docker / Glama
 ├── server.json               # Official MCP Registry metadata
@@ -682,6 +688,26 @@ Declared in `pyproject.toml`:
 | 0.1.4   | 2026-04-25 | Improved tool docstrings (Returns + Notes sections)                                                 |
 | 0.1.2   | 2026-04-23 | Initial PyPI publication; MCP Registry listing                                                      |
 | 0.1.0   | 2026-04-14 | Initial release: `search_pubmed`, `search_clinical_trials`; resources; prompts                      |
+
+---
+
+## 16. Plugin Hooks
+
+Part of the plugin, not the server: they run only in Claude Code. Entry point `hooks/aria_hooks.py <event> --data-dir "${CLAUDE_PLUGIN_DATA}"`, hook JSON on stdin, decisions as JSON on stdout with exit code 0.
+
+| Hook event | Subcommand | Purpose |
+|---|---|---|
+| `PreToolUse` (ARIA tools) | `pre-tool` | Rule denials; search count (reminder at 8, deny the 16th); `onFailure: "block"` |
+| `PreToolUse` (`Agent`, `SendMessage`, `SubagentHandback`, `ScheduleWakeup`, `CronCreate`) | `authored` | Records IDs Claude writes as model-written |
+| `PostToolUse` (ARIA tools) | `post-tool` | Records returned IDs; result reminders |
+| `PostToolUseFailure` | `post-tool-failure` | Retry reminder; records no IDs |
+| `PostToolUse` (`Skill`), `UserPromptExpansion` | `skill`, `expansion` | Turn on the ID check; record typed arguments. Input fields verified headless; see `DECISIONS.md` section 8. |
+| `UserPromptSubmit` | `prompt` | Records IDs you typed; starts a new search budget. Ignores prompts containing `<task-notification` or `<agent-message`. |
+| `Stop`, `SubagentStop` | `stop` | Final-answer ID check; two blocks per prompt, then a warning and an `unverified` audit entry |
+
+State is under `${CLAUDE_PLUGIN_DATA}/sessions/<session_id>/`: `armed`, `ids/` (records with source `tool`, `prompt` or `model`), `budget_prompt`, `searches/<prompt_id>/` (one file per search), `stop_blocks/` and `audit/`. Each event writes a new file, so parallel hooks don't clash. An ID is allowed if a tool result or a user prompt contains it, unless Claude wrote it first.
+
+Tests: `tests/test_hooks.py`. Design decisions, tested routes and untested limits: `DECISIONS.md`.
 
 ---
 

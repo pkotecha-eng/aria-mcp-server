@@ -34,6 +34,8 @@ packages = ["aria_mcp_server"]
 exclude = [
     "/skills",
     "/evals",
+    "/hooks",
+    "/tests/test_hooks.py",
     "/.claude-plugin",
     "/.github",
     "/.env",

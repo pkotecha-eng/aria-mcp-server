@@ -1,6 +1,21 @@
 # Changelog
 
 ## [Unreleased]
+### Added
+- Plugin 0.2.0: hooks that enforce parts of the `aria-clinical-research` skill (`hooks/`, see
+  `DECISIONS.md`). They deny an ISRCTN search by ID, an NCT lookup without `status=ALL`, an
+  unknown ARIA tool, and any ARIA search past 15 per user prompt (reminder at 8). They add
+  reminders after a search (result count equal to `max_results`, a cut `...` field,
+  `Exclusion Criteria: N/A`, empty, failed or unrecognized output). They check that every
+  PMID, NCT ID and ISRCTN ID in a final answer appeared in ARIA results or the user's prompts.
+- `tests/test_hooks.py`.
+
+### Changed
+- The plugin now needs `python3` (3.9+) on `PATH`, in addition to `uv`. Hook failures block
+  searches only on Claude Code 2.1.295 or later.
+- Skill budget wording: aim for about 8 searches; the plugin caps at 15 per prompt. The server
+  and its tools are unchanged.
+- sdist also excludes `hooks/` and `tests/test_hooks.py`.
 
 ## [0.3.0] - 2026-11-21
 ### Added

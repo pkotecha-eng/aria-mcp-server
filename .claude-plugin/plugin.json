@@ -1,6 +1,6 @@
 {
   "name": "aria",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "displayName": "ARIA Clinical Research",
   "description": "Clinical research MCP server (PubMed, ClinicalTrials.gov, ISRCTN) plus a skill that teaches agents when and how to use it.",
   "author": {

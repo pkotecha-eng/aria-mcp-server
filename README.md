@@ -47,7 +47,7 @@ aria-mcp-server
 
 ## Install as a Claude Code plugin
 
-The plugin bundles the MCP server with the `aria-clinical-research` skill, which teaches the agent when and how to use the tools. In Claude Code:
+The plugin bundles the MCP server with the `aria-clinical-research` skill, which teaches the agent when and how to use the tools, and hooks that enforce parts of that skill (see [Plugin hooks](#plugin-hooks)). In Claude Code:
 
 ```
 /plugin install aria --marketplace pkotecha-eng/aria-mcp-server
@@ -64,7 +64,7 @@ To check the install:
 - `/plugin` shows **ARIA Clinical Research @ pkotecha-eng** with its scope, version, `Skills: aria-clinical-research` and `MCP servers: aria-clinical-research`. When a newer version is published, the same details screen offers **Update now**.
 - `/mcp` shows `plugin:aria:aria-clinical-research` as connected with 3 tools.
 
-The plugin starts the server with `uvx --from "aria-mcp-server>=0.2.2" aria-mcp-server`, so [uv](https://docs.astral.sh/uv/) must be on your `PATH`. Without `uv`, use the standalone server from the Quickstart instead (the plugin's skill is not installed that way).
+The plugin starts the server with `uvx --from "aria-mcp-server>=0.2.2" aria-mcp-server`, so [uv](https://docs.astral.sh/uv/) must be on your `PATH`. The hooks also need `python3` 3.9 or later on your `PATH`. Without `uv`, use the standalone server from the Quickstart instead (the plugin's skill and hooks are not installed that way).
 
 Run the plugin **or** a standalone `aria-mcp-server` entry in your MCP config, not both, or the tools appear twice.
 
@@ -72,7 +72,19 @@ Run the plugin **or** a standalone `aria-mcp-server` entry in your MCP config, n
 
 Plugin updates are published as new plugin versions. To update, open `/plugin` → **Installed** → **ARIA Clinical Research** → **Update now**, then run `/reload-plugins`. No restart is needed. The details screen then shows the new version.
 
-Tested on Claude Code 2.1.326. If `/plugin` is missing or behaves differently, run `which claude` and `claude --version` to make sure an older copy isn't shadowing the current one.
+Plugin install tested on Claude Code 2.1.326; hooks tested on 2.1.332. If `/plugin` is missing or behaves differently, run `which claude` and `claude --version` to make sure an older copy isn't shadowing the current one.
+
+### Plugin hooks
+
+| When | What the hook does |
+|------|--------------------|
+| Before a search | Denies an `search_isrctn` query that contains an ISRCTN ID, an NCT ID lookup without `status=ALL`, an unknown ARIA tool, and any search past 15 per user prompt. Reminds Claude at the 8th. |
+| After a search | Adds a reminder when the result count equals `max_results`, a field ends in `...`, `Exclusion Criteria` is `N/A`, the result is empty, the call failed, or the output is unrecognized. |
+| Final answer | Every PMID, NCT ID and ISRCTN ID must appear in ARIA results from the session or in your own prompts. A failing answer is sent back twice per prompt, then allowed with a visible "unverified" warning. |
+
+A hook failure blocks searches on Claude Code 2.1.295 or later; on older versions, searches continue unchecked. State (identifiers, counts and audit entries) is kept in the plugin's data directory.
+
+Limits: the check runs after the answer is displayed, so it can force a correction but not retract text. It does not judge wording, such as whether a methods note is accurate. IDs you type are allowed even if ARIA never confirmed them. Scheduled, `/loop` and cross-agent prompts are untested. See [DECISIONS.md](DECISIONS.md).
 
 ## Connect to Claude Desktop
 
@@ -118,10 +130,12 @@ aria-mcp-server/          ← root, where mcp-publisher runs
 │   └── tools.py
 ├── .claude-plugin/       ← Claude Code plugin + marketplace manifests
 ├── skills/               ← aria-clinical-research agent skill
+├── hooks/                ← plugin hooks (stdlib-only Python)
 ├── evals/                ← eval harness
 ├── server.json           ← MCP registry metadata
 ├── pyproject.toml
 ├── README.md
+├── DECISIONS.md
 ├── LICENSE
 └── glama.json
 ```

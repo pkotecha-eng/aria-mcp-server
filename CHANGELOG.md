@@ -8,6 +8,9 @@
   reminders after a search (result count equal to `max_results`, a cut `...` field,
   `Exclusion Criteria: N/A`, empty, failed or unrecognized output). They check that every
   PMID, NCT ID and ISRCTN ID in a final answer appeared in ARIA results or the user's prompts.
+- The ID check ignores prompts Claude Code submits itself (`<task-notification>`,
+  `<agent-message>`), and records IDs Claude writes as model-written, so a later prompt
+  can't make them allowed. See `DECISIONS.md` section 5.
 - `tests/test_hooks.py`.
 
 ### Changed

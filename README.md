@@ -80,7 +80,7 @@ Plugin install tested on Claude Code 2.1.326; hooks tested on 2.1.332. If `/plug
 |------|--------------------|
 | Before a search | Denies an `search_isrctn` query that contains an ISRCTN ID, an NCT ID lookup without `status=ALL`, an unknown ARIA tool, and any search past 15 per user prompt. Reminds Claude at the 8th. |
 | After a search | Adds a reminder when the result count equals `max_results`, a field ends in `...`, `Exclusion Criteria` is `N/A`, the result is empty, the call failed, or the output is unrecognized. |
-| Final answer | Every PMID, NCT ID and ISRCTN ID must appear in ARIA results from the session or in your own prompts. A failing answer is sent back twice per prompt, then allowed with a visible "unverified" warning. |
+| Final answer | Every PMID, NCT ID and ISRCTN ID must appear in ARIA results from the session or in your own prompts. Prompts Claude Code submits itself, such as subagent reports, don't count, and IDs Claude wrote earlier can't be allowed by a later prompt. A failing answer is sent back twice per prompt, then allowed with a visible "unverified" warning.|
 
 A hook failure blocks searches on Claude Code 2.1.295 or later; on older versions, searches continue unchecked. State (identifiers, counts and audit entries) is kept in the plugin's data directory.
 

@@ -27,7 +27,7 @@ Do not call a tool whose source cannot answer the question (for example, PubMed 
    - **ISRCTN ID:** do not search by ID; it returns nothing, even for an ID that a topic search just returned. Match an ISRCTN ID only against trials already returned by `search_isrctn` topic queries. If it is not among them, say the paper names that trial but ARIA couldn't confirm it, and do not claim a link.
    - A registered trial with no matching paper is "no published results found in ARIA", not "unpublished".
 4. **Synthesize** with the output contract in section 6.
-5. **Budget.** Stop at roughly 8-10 tool calls. Say what you did not search.
+5. **Budget.** Aim to finish within about 8 searches; go further only for ID checks, retries or reformulations. In the Claude Code plugin, a hook allows at most 15 ARIA searches per user prompt. Say what you did not search.
 
 More worked examples: `references/workflows.md`.
 

@@ -12,7 +12,7 @@ Identifiers below are placeholders in angle brackets. In real answers, copy iden
 6. Write up in three groups: published evidence (PMIDs), registered trials split by status (NCT/ISRCTN IDs), and gaps (registered with no paper found; paper naming a trial ARIA could not confirm).
 7. Methods note: queries run, result counts, any call that returned as many results as requested, any truncated fields.
 
-About 6-8 calls. Stop there and say what was not searched.
+Typically 6-8 calls; see the budget in SKILL.md. Say what was not searched.
 
 ## B. Safety or adverse-event signal for drug X
 
